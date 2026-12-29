@@ -1,0 +1,101 @@
+local_id,coco_id,split,noncrowd_instances,categories,category_names,coco_license_id
+001,2149,explore_10,2,2,"apple, bowl",5
+002,12667,formal_A_cartoon50,1,1,banana,4
+003,29675,formal_A_cartoon50,4,2,"dining table, hot dog",2
+004,34760,formal_B_cross30,4,3,"bottle, sink, toilet",3
+005,52017,formal_A_cartoon50,2,2,"airplane, person",3
+006,59598,formal_B_cross30,10,8,"banana, cake, cell phone, chair, keyboard, laptop, mouse, person",2
+007,69795,formal_A_cartoon50,2,2,"potted plant, vase",1
+008,76731,formal_B_cross30,1,1,laptop,2
+009,77460,formal_A_cartoon50,26,2,"kite, person",4
+010,82846,unused_reserve_10,3,2,"bus, stop sign",3
+011,89670,formal_A_cartoon50,3,3,"bottle, cake, spoon",1
+012,98497,explore_10,0,0,,4
+013,101420,formal_A_cartoon50,2,2,"cat, couch",3
+014,112997,formal_B_cross30,2,2,"cell phone, person",2
+015,136355,formal_A_cartoon50,19,8,"bottle, bowl, chair, dining table, orange, potted plant, refrigerator, vase",2
+016,145591,formal_B_cross30,1,1,clock,3
+017,161642,formal_A_cartoon50,1,1,clock,2
+018,332570,formal_B_cross30,2,2,"cell phone, person",2
+019,18837,formal_A_cartoon50,8,3,"car, person, truck",5
+020,47010,unused_reserve_10,4,2,"cow, giraffe",1
+021,47121,formal_A_cartoon50,4,4,"bottle, bowl, cat, sink",2
+022,48555,formal_A_cartoon50,6,2,"horse, person",1
+023,61108,explore_10,9,4,"bench, bicycle, car, dog",3
+024,84170,formal_B_cross30,7,3,"bus, car, person",4
+025,84752,formal_A_cartoon50,13,3,"airplane, car, truck",5
+026,85911,formal_B_cross30,1,1,kite,2
+027,102331,formal_A_cartoon50,2,2,"motorcycle, person",1
+028,123585,formal_B_cross30,6,2,"bird, fork",2
+029,126216,formal_A_cartoon50,4,1,elephant,5
+030,135561,unused_reserve_10,8,7,"bottle, bowl, clock, cup, refrigerator, sink, toaster",2
+031,138819,formal_A_cartoon50,2,2,"sink, toilet",1
+032,144784,formal_A_cartoon50,1,1,person,3
+033,159399,formal_B_cross30,9,3,"backpack, kite, person",2
+034,179765,explore_10,1,1,motorcycle,3
+035,195754,formal_A_cartoon50,8,4,"chair, couch, dining table, tv",1
+036,203317,formal_B_cross30,1,1,bicycle,3
+037,203488,formal_A_cartoon50,2,2,"bench, parking meter",3
+038,205514,formal_B_cross30,26,7,"book, chair, couch, dining table, potted plant, tv, vase",1
+039,221754,formal_A_cartoon50,15,4,"car, person, traffic light, truck",5
+040,224051,unused_reserve_10,3,2,"bicycle, car",2
+041,224724,formal_A_cartoon50,9,4,"car, handbag, motorcycle, person",2
+042,228436,formal_A_cartoon50,28,3,"bicycle, boat, car",2
+043,228771,formal_B_cross30,0,0,,1
+044,231549,formal_A_cartoon50,3,3,"bed, clock, cup",5
+045,232088,explore_10,7,7,"chair, couch, keyboard, laptop, mouse, remote, tv",4
+046,246308,formal_B_cross30,5,5,"chair, keyboard, laptop, mouse, tv",1
+047,246522,formal_A_cartoon50,1,1,clock,1
+048,248314,formal_B_cross30,8,7,"bottle, bowl, chair, keyboard, laptop, mouse, spoon",4
+049,248334,formal_A_cartoon50,10,2,"boat, person",1
+050,267351,unused_reserve_10,2,1,clock,2
+051,267946,formal_A_cartoon50,0,0,,3
+052,274272,formal_A_cartoon50,9,4,"bus, car, person, traffic light",4
+053,274687,formal_B_cross30,3,3,"bed, bicycle, chair",5
+054,286422,formal_A_cartoon50,6,3,"boat, dog, person",1
+055,290081,formal_B_cross30,4,3,"bowl, dining table, orange",4
+056,293071,explore_10,4,2,"car, fire hydrant",4
+057,293245,formal_A_cartoon50,4,2,"motorcycle, potted plant",3
+058,294163,formal_B_cross30,2,1,clock,6
+059,297022,formal_A_cartoon50,4,2,"person, truck",1
+060,297147,unused_reserve_10,4,2,"motorcycle, person",5
+061,304396,formal_A_cartoon50,2,1,clock,3
+062,307145,formal_A_cartoon50,2,2,"oven, sink",3
+063,312278,formal_B_cross30,2,1,suitcase,3
+064,313130,formal_A_cartoon50,4,3,"chair, microwave, refrigerator",4
+065,313182,formal_B_cross30,14,4,"bus, car, handbag, person",1
+066,313588,formal_A_cartoon50,5,5,"car, handbag, person, truck, umbrella",4
+067,323709,explore_10,1,1,airplane,2
+068,326462,formal_B_cross30,2,2,"donut, person",2
+069,330369,formal_A_cartoon50,4,3,"bird, boat, person",2
+070,333237,unused_reserve_10,3,2,"bed, chair",3
+071,333402,formal_A_cartoon50,5,3,"bus, cell phone, person",6
+072,333697,formal_A_cartoon50,1,1,stop sign,1
+073,336309,formal_B_cross30,1,1,airplane,2
+074,342295,formal_A_cartoon50,1,1,toilet,3
+075,356432,formal_B_cross30,5,3,"couch, cup, keyboard",5
+076,357941,formal_A_cartoon50,3,3,"cat, cell phone, tv",1
+077,368456,formal_B_cross30,1,1,train,2
+078,372307,explore_10,1,1,horse,1
+079,379441,formal_A_cartoon50,19,6,"bed, bench, book, couch, laptop, remote",3
+080,385029,unused_reserve_10,10,8,"bottle, bowl, dining table, fork, person, pizza, spoon, wine glass",1
+081,394275,formal_A_cartoon50,10,2,"bus, person",1
+082,395701,formal_A_cartoon50,19,6,"book, bottle, chair, couch, potted plant, tv",2
+083,404534,formal_B_cross30,1,1,car,2
+084,404601,formal_A_cartoon50,0,0,,3
+085,409542,formal_B_cross30,8,2,"clock, person",3
+086,442009,formal_A_cartoon50,4,3,"bottle, sink, vase",1
+087,444879,formal_B_cross30,1,1,train,3
+088,450488,formal_A_cartoon50,4,3,"bed, sink, tv",3
+089,450686,explore_10,2,2,"cell phone, person",3
+090,500826,unused_reserve_10,1,1,traffic light,3
+091,512248,formal_A_cartoon50,1,1,clock,3
+092,537053,formal_A_cartoon50,1,1,giraffe,1
+093,537802,formal_B_cross30,2,1,teddy bear,1
+094,538458,formal_A_cartoon50,9,4,"person, skateboard, traffic light, truck",6
+095,539143,formal_B_cross30,1,1,train,3
+096,539445,formal_A_cartoon50,4,2,"car, train",1
+097,539962,formal_B_cross30,18,5,"chair, dining table, frisbee, person, umbrella",3
+098,540502,formal_A_cartoon50,20,13,"apple, bowl, chair, dining table, microwave, orange, oven, potted plant, refrigerator, sink, spoon, toaster, vase",4
+099,540928,unused_reserve_10,2,2,"cat, chair",4
+100,555050,explore_10,18,7,"car, chair, couch, cow, dining table, person, traffic light",3
