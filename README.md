@@ -9,6 +9,7 @@ Python 3.10 and the included CSV files are sufficient for the analysis with NumP
 ```sh
 python -m pip install -r requirements.txt
 python analyze.py
+python analyze_controls.py
 ```
 
 The analysis pairs outputs by content ID, checks all 96 archived comparisons and totals the votes for each question. It uses 20,000 paired bootstrap draws, Wilcoxon signed-rank tests and Holm adjustment across five primary outcomes per contrast and adapter. The seed for the main comparisons is 20261224. The development gain ratio uses 20261228.
@@ -21,11 +22,24 @@ The analysis pairs outputs by content ID, checks all 96 archived comparisons and
 
 The contrast is default CRR minus uniform scaling at unit gain. Oil and Pastel share 30 inputs. Across 18 pairs, ten raters chose CRR in 135 of 180 structure judgments and 121 of 180 overall judgments. Votes on the same items and from the same raters are dependent.
 
+## Follow-up controls
+
+The complete archive covers 1,450 outputs. The original 810 dual-branch runs and 60 StyleID results are unchanged. The 580 follow-ups reuse the same photographs. Use the combination of suite, sample ID and treatment name as the key.
+
+- The first 300 runs add five scalar gains from 0.5 to 0.9 for Oil and Pastel.
+- The next 240 Group B runs apply a linear ramp from 0.6 to 1.0 over 100 steps, switch off rescaling after guidance, or raise the spatial gate gain to 1.1 or 1.2. The last 40 runs vary the amplification cap on ten Cartoon development inputs.
+- `analyze_controls.py` checks the full treatment inventory and verifies Edge-F1 from precision and recall for 850 observations. It reports mean scores, paired changes, retained gains and interpolation coverage. The scalar curves use seed 20261230. The remaining paired draws use seed 20261231. Intervals are pointwise, with 20,000 content-level draws. The script withholds interpolated contrasts below 95% coverage.
+- `plot_controls.py` uses the supplied measurements to write two vector plots under `outputs/figures/`. Install Matplotlib separately for this optional step.
+
+The fraction of the mean contour gain retained after rescaling was 57.1% for Oil and 55.1% for Pastel. Both mean gains use uniform scaling at unit gain as the baseline. The Cartoon development control filters before guidance, while the Group B controls hold the order after guidance fixed.
+
 ## Data files
 
 - `coco_val2017.csv` maps 100 local identifiers to [COCO val2017](https://cocodataset.org/#download) images, splits and SHA-256 digests. Ten images are developmental, 80 are held out and ten are reserved. `coco_objects.csv` records non-crowd counts, categories and COCO license IDs.
 - `reference_inventory.csv` lists 689 local files. Use the 688 rows marked included. The excluded output.png depicts a test scene. The collection is attributed to WikiArt. Local names and digests cannot identify every original artwork page or establish adapter training membership. The sensitivity analysis uses 675 unique digests.
 - `per_image.csv` contains 810 measurements from 29 treatment-by-suite combinations, including 120 developmental outputs. `paired_stats.csv` stores the tests. The two KID/FID files cover all nine Cartoon treatments with the main and deduplicated inventories.
+- `followup.csv` adds 580 rows in the same format as `per_image.csv`. `edge_details.csv` covers 780 Group B outputs and 70 development outputs used for the cap analysis. Counts are per 1,000 image pixels. Columns with the suffix `_dens` use the area of the indicated region. The thresholds for low, high and flat regions are W ≥ 0.5, W < 0.5 and W ≥ 0.8. The flat region overlaps the low-gradient region.
+- `edge_grid.csv` summarizes 15 combinations of Canny thresholds and matching windows (side length 2 × radius + 1). `holm15.csv` reports joint adjustment across the three primary contrasts. `preference_sensitivity.csv` gives aggregate results from resampling raters and scenes. `archive_times.csv` records original sampling times. `control_audit.csv` gives run diagnostics and output hashes for the 280 ramp, rescaling, spatial and cap controls.
 - `styleid_per_image.csv` holds 60 external comparisons from [StyleID](https://github.com/jiwoogit/StyleID/tree/d4ea655dc1f7b19e0eac9553ad087132d18bb96f). This independent baseline used 50 DDIM steps, unconditional inversion, initial AdaIN, query mixing 0.75, temperature 1.5 and decoder layers 7–11.
 - `item_votes.csv` contains aggregate counts per pair. In `rated_preferences.csv`, question 1 measures structure and question 2 measures overall preference. The supplied rater-level intervals and signed-rank tests require the individual records to reconstruct. Those records are withheld for privacy.
 
@@ -63,6 +77,17 @@ do
 done
 ```
 
+Generate the 580 additional outputs with the same assets and output directory.
+
+```sh
+for suite in explore10_ablation_cap15 formal_oil_30 formal_pastel_30
+do
+    python generate.py --suite "$suite" --arm followup
+done
+```
+
+Use an individual treatment name such as `no_rescale`, `spatial11`, `ramp06_10` or `uncapped` to run a single control in its respective suite. The ramp uses the execution index starting at zero. The uncapped treatment still rescales. The no-rescaling treatment fixes the scale at one.
+
 The sampler uses [Plug-and-Play feature injection](https://arxiv.org/abs/2211.12572). The three prediction rows represent source, negative and positive conditioning. `crr.py` clips branch differences before guidance. It then applies spatial and spectral modulation to the guided residual. The gain follows the bounded RMS correction. A retention factor of zero skips the FFT.
 
 ## Re-evaluate generated files
@@ -77,7 +102,14 @@ python analyze.py --input outputs/main/tables/per_image.csv --output outputs/new
 python evaluate.py --dedup
 ```
 
-The one-image check uses Cartoon 002. Full evaluation requires all dual-branch outputs. The deduplicated analysis writes to `outputs/unique/`. The external StyleID results and preference summaries in the analysis remain fixed.
+For a fresh analysis of all 1,390 dual-branch outputs, including regional edge densities, use the following commands. This path keeps the original evaluation tables separate.
+
+```sh
+python evaluate.py --include-controls
+python analyze_controls.py --input outputs/main/with_controls/tables/per_image.csv
+```
+
+The one-image check uses Cartoon 002. The default evaluation uses the original 810 outputs. The deduplicated analysis writes to `outputs/unique/`. The external StyleID results and preference summaries in the analysis remain fixed.
 
 ## Verification and limits
 

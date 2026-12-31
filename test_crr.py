@@ -5,7 +5,7 @@ import unittest
 import torch
 
 from crr import cfg_prediction, em_rescale, predict
-from protocol import SUITES
+from protocol import FOLLOWUP, SUITES
 
 
 class TestCRR(unittest.TestCase):
@@ -38,6 +38,34 @@ class TestCRR(unittest.TestCase):
         self.assertTrue(hit)
         self.assertEqual(scale, 1.5)
         torch.testing.assert_close(mod, self.base * 0.15)
+
+    def test_followup(self):
+        self.assertEqual(sum(len(ids) * len(FOLLOWUP.get(s, [])) for s, ids, *_ in SUITES), 580)
+        for arms in FOLLOWUP.values():
+            for arm in arms:
+                y, a = predict(self.base, self.style, self.ws, arm, 491, step=50)
+                self.assertTrue(torch.isfinite(y).all())
+                if arm.get("no_rescale"):
+                    self.assertEqual(a["s_t"], 1.0)
+                    self.assertFalse(a["cap_hit"])
+                    self.assertLess(a["app_cfg_rms"], a["raw_cfg_rms"])
+                if arm["name"] == "uncapped":
+                    self.assertFalse(a["cap_hit"])
+                    self.assertAlmostEqual(a["raw_cfg_rms"], a["app_cfg_rms"], places=5)
+                if arm["name"].startswith("cap"):
+                    self.assertLessEqual(a["s_t"], arm["cap"])
+
+    def test_ramp(self):
+        arm = {"mode": "scalar", "ramp": True}
+        gains = []
+        for k in range(100):
+            y, audit = predict(self.base, self.style, self.ws, arm, 991 - 10*k, step=k)
+            g = 0.6 + 0.4*k/99
+            ref, _ = predict(self.base, self.style, self.ws, {"mode": "scalar", "gain": g}, 991 - 10*k)
+            torch.testing.assert_close(y, ref)
+            gains.append(audit["gain"])
+        self.assertEqual((gains[0], gains[-1]), (0.6, 1.0))
+        self.assertAlmostEqual(sum(gains)/100, 0.8)
 
     def test_all_arms(self):
         for _, _, arms, *_ in SUITES:

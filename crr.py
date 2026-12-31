@@ -67,7 +67,7 @@ def energy_shares(delta_cfg, edge_mask):
     return edge_share, 1.0 - edge_share
 
 
-def predict(base, style, ws, arm, ti, image=None, gs=7.5):
+def predict(base, style, ws, arm, ti, image=None, gs=7.5, *, step=None):
     """Return guided noise and step diagnostics for one image at DDIM timestep ti."""
     if base.shape != style.shape or base.shape[0] != 3:
         raise ValueError("Expected two matching triplets of noise predictions")
@@ -83,6 +83,10 @@ def predict(base, style, ws, arm, ti, image=None, gs=7.5):
 
     mode = arm["mode"]
     gain = float(arm.get("gain", 1.0))
+    if arm.get("ramp"):
+        if step is None or not 0 <= step < 100:
+            raise ValueError("The ramp requires a zero-based execution step in [0, 99]")
+        gain = 0.6 + 0.4 * step / 99
     cap = float(arm.get("cap", 1.5))
 
     d_clamped = (style - base).clamp(-2.0, 2.0)[1:]
@@ -144,7 +148,10 @@ def predict(base, style, ws, arm, ti, image=None, gs=7.5):
         else:
             low = smooth_gaussian_lowpass(raw_cfg, sigma=0.22)
             mod = ws * raw_cfg + lam * (1.0 - ws) * low
-        mod_em, s_val, cap_hit = em_rescale(mod, raw_cfg, cap=cap)
+        if arm.get("no_rescale"):
+            mod_em = mod
+        else:
+            mod_em, s_val, cap_hit = em_rescale(mod, raw_cfg, cap=cap)
         app_cfg = (gain * mod_em).to(base_cfg.dtype)
         noise = base_cfg + app_cfg
     else:
@@ -158,6 +165,7 @@ def predict(base, style, ws, arm, ti, image=None, gs=7.5):
     ea, _ = energy_shares(app_cfg, edge_mask)
 
     return noise, {
+        "gain": gain,
         "s_t": s_val,
         "cap_hit": cap_hit,
         "step_rms_rel_err": rel_err,

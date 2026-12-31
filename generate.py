@@ -15,7 +15,7 @@ from PIL import Image
 
 from crr import native_edge_weight, predict
 from prepare import invert, load_image
-from protocol import EXPECTED_LORA_SHA, SUITES
+from protocol import EXPECTED_LORA_SHA, FOLLOWUP, SUITES
 
 
 def sha256(p):
@@ -138,7 +138,7 @@ class Runner:
                 restore=params.get("late_lora", False),
             )
             predictions.append(net(triplet, t, encoder_hidden_states=context).sample)
-        noise, audit = predict(*predictions, self.ws, self.arm, int(t), self.image)
+        noise, audit = predict(*predictions, self.ws, self.arm, int(t), self.image, step=i)
         for k, v in audit.items():
             self.step_audit.setdefault(k, []).append(v)
         return self.scheduler.step(noise, t, x, eta=0.0).prev_sample
@@ -161,6 +161,7 @@ class Runner:
         sec = time.monotonic() - t0
 
         sa = self.step_audit
+        (out_dir / "steps.json").write_text(json.dumps(sa, allow_nan=False), encoding="utf-8")
         s_arr = np.array(sa["s_t"], dtype=np.float64)
         raw_arr = np.array(sa["raw_cfg_rms"], dtype=np.float64)
         app_arr = np.array(sa["app_cfg_rms"], dtype=np.float64)
@@ -210,13 +211,16 @@ def main():
     p.add_argument(
         "--id", help="Three-digit sample ID. Omit to run every image in this suite."
     )
-    p.add_argument("--arm", default="crr_lam04_g10", help="Treatment name, or all")
+    p.add_argument("--arm", default="crr_lam04_g10", help="Treatment name, all (original), or followup")
     args = p.parse_args()
     suite, ids, arms, ckpt, *prompts = next(s for s in SUITES if s[0] == args.suite)
     if args.id and args.id not in ids:
         p.error("ID outside this split")
-    if args.arm != "all":
-        arms = [a for a in arms if a["name"] == args.arm]
+    extra = FOLLOWUP.get(suite, [])
+    if args.arm == "followup":
+        arms = extra
+    elif args.arm != "all":
+        arms = [a for a in arms + extra if a["name"] == args.arm]
     if not arms:
         p.error("Invalid arm for this suite")
     adapter = args.assets / "lora_models" / ckpt
@@ -229,6 +233,7 @@ def main():
     model = args.model or args.assets / "sd15"
     runner = None
     for sid in [args.id] if args.id else ids:
+        torch.cuda.empty_cache()
         image = load_image(args.assets, sid)
         cache = args.assets / "inversion_forward_more" / f"{sid}_forward" / sid
         if not cache.exists():

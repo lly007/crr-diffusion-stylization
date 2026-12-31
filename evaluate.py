@@ -20,7 +20,8 @@ from scipy import linalg
 from skimage.metrics import structural_similarity as ssim_fn
 
 from prepare import load_image
-from protocol import DATA, SUITES
+from protocol import DATA, FOLLOWUP, SUITES
+from regional_edges import regional_edges
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("--assets", type=pathlib.Path, default=pathlib.Path("assets"))
@@ -30,10 +31,13 @@ p.add_argument("--dedup", action="store_true")
 p.add_argument(
     "--one", action="store_true", help="Only evaluate default CRR on Cartoon 002"
 )
+p.add_argument("--include-controls", action="store_true", help="Evaluate all 1,390 dual-branch outputs")
 args = p.parse_args()
 ROOT = args.assets
 GEN_ROOT = args.outputs
 ARCHIVE_DIR = GEN_ROOT / ("unique" if args.dedup else "main")
+if args.include_controls:
+    ARCHIVE_DIR = ARCHIVE_DIR / "with_controls"
 if args.one:
     ARCHIVE_DIR = ARCHIVE_DIR / "one"
 (ARCHIVE_DIR / "tables").mkdir(parents=True, exist_ok=True)
@@ -44,7 +48,7 @@ SUITE_SPECS = [
         s,
         ids,
         "cartoon" if i < 2 else ("oil" if i == 2 else "pastel"),
-        [a["name"] for a in arms],
+        [a["name"] for a in arms + (FOLLOWUP.get(s, []) if args.include_controls else [])],
     )
     for i, (s, ids, arms, *_) in enumerate(SUITES)
 ]
@@ -338,6 +342,7 @@ for suite_name, ids, st_key, arms in SUITE_SPECS:
                         "edge_share_before": au["edge_share_before_mean"],
                         "edge_share_after": au["edge_share_after_mean"],
                         "delta_edge_share": au["delta_edge_share_mean"],
+                        **(regional_edges(cim, oim) if args.include_controls else {}),
                     }
                 )
         if suite_name == "formal_cartoon_50":

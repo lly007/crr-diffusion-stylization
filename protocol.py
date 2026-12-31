@@ -67,6 +67,26 @@ EXPLORE10_ABLATION_ARMS = [
 ]
 
 
+# Separate follow-ups so the original 810-run protocol remains reproducible.
+CAP_CONTROLS = [
+    {"name": name, "mode": "crr", "lam": 0.4, "gain": 1.0, "cap": cap}
+    for name, cap in (("cap100", 1.0), ("cap125", 1.25), ("cap200", 2.0), ("uncapped", "inf"))
+]
+GROUP_B_CONTROLS = [
+    {"name": f"scalar_g0{i}", "mode": "scalar", "gain": i / 10}
+    for i in range(5, 10)
+] + [
+    {"name": "ramp06_10", "mode": "scalar", "ramp": True},
+    {"name": "no_rescale", "mode": "crr", "gain": 1.0, "lam": 0.4, "no_rescale": True},
+    {"name": "spatial11", "mode": "crr", "gain": 1.1, "lam": 0.0},
+    {"name": "spatial12", "mode": "crr", "gain": 1.2, "lam": 0.0},
+]
+FOLLOWUP = {
+    "explore10_ablation_cap15": CAP_CONTROLS,
+    "formal_oil_30": GROUP_B_CONTROLS,
+    "formal_pastel_30": GROUP_B_CONTROLS,
+}
+
 SUITES = [
     (
         "formal_cartoon_50",
